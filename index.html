@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090f20">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>隐狼推箱子 · 月夜三十关</title>
+<title>隐狼推箱子 · 月夜四十关</title>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--ink:#fff1d7;--gold:#ffd081;--lav:#dcbf91;--line:#a88758;--shadow:#120e17}
 body{margin:0;min-height:100vh;min-height:100svh;background:#10101e;color:var(--ink);font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
@@ -100,6 +100,11 @@ body[data-chapter="1"] .luna{background:linear-gradient(155deg,#fff5ed,#d6b9ff 6
 @media(max-height:729px) and (orientation:portrait) and (max-width:470px){.luna{left:60%;width:7vw}}
 @media(orientation:landscape) and (max-height:650px){.luna{left:21%;top:44%;width:13svh}}
 
+body[data-chapter="3"] .night:not(.terrain){filter:hue-rotate(-42deg) saturate(1.13)}
+body[data-chapter="3"] .luna{background:radial-gradient(circle at 46% 46%,#091524 50%,#112e3a 61%,#ffeb9d 64%,#ffb969 69%);box-shadow:inset 0 0 3px #fff8c5,0 0 12px #ffdd88c9,0 0 42px #6af3eea3,0 0 90px #37bfb7a8}
+.levels .expert{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;color:#ffdd95;letter-spacing:1px;margin:3px 0 0}
+.levels .expert:before,.levels .expert:after{content:'';flex:1;height:1px;background:#b99a655c}
+@media(max-height:720px){#panel .levels{row-gap:9px}#panel .levels button{height:46px}}
 </style>
 </head>
 <body>
@@ -258,7 +263,17 @@ const levels = [
   ["__#######","### ##  #","# $  .  #","# .*$ $ #","#. @#   #","## #   ##","_#######_"],
   ["_#######_","## ##@ ##","#  * $  #","#.  .$# #","# $   . #","##  ## ##","_#######_"],
   ["########_","#   .# ##","# #   $ #","# .$* . #","##  #$  #","_###@   #","___######"],
-  ["_#######_","_#   # ##","## #$   #","# ..$ # #","#  .# $@#","#   #   #","#########"]
+  ["_#######_","_#   # ##","## #$   #","# ..$ # #","#  .# $@#","#   #   #","#########"],
+  ["_########","##. .   #","#@$#*   #","#    ## #","###$    #","#       #","#########"],
+  ["#########","#  #    #","#..   # #","#. $ $# #","#.#$$.$ #","#  @#   #","#########"],
+  ["########_","#   #  ##","#.#@#   #","#  $  $ #","# #$* . #","#  .# # #","#########"],
+  ["#########","#       #","# $.*# ##","##$.$   #","# $.#  @#","#.   # ##","########_"],
+  ["_########","##. $   #","# ..$  ##","#  #@$$ #","# .  #  #","#   #   #","#########"],
+  ["_########","## ##   #","#  $    #","#.  # $ #","#  . $*##","#. ##  @#","#########"],
+  ["#########","#@ #  $.#","#   .  .#","### $#  #","#  $$ #.#","#       #","#########"],
+  ["#########","#@ #    #","#    # .#","## $* # #","# # $  .#","#  . $  #","#########"],
+  ["#########","#    .  #","###.  $##","# $ # $@#","#  .$ # #","# .#    #","#########"],
+  ["#########","#       #","#  .   ##","# $ # $##","### # *.#","#@$.    #","#########"]
 ];
 const delta = [-9,9,-1,1], arrows = ['↑','↓','←','→'];
 function parse(rows){
@@ -393,7 +408,7 @@ function load(n,route=""){
   clearTimeout(auto);cancelAnimationFrame(anim);panel.close();level=n;
   const chapter=Math.floor(n/10);
   document.body.dataset.chapter=chapter;
-  $('chapter').textContent=['第一章 · 雾松村','第二章 · 紫雾林','第三章 · 血月堡'][chapter];
+  $('chapter').textContent=['第一章 · 雾松村','第二章 · 紫雾林','第三章 · 血月堡','第四章 · 蚀月迷宫'][chapter];
   board=parse(levels[n]);state=board.start;historyStack=[];hint=-1;face=3;completed=false;
   for(const k of route){
     if(!'0123'.includes(k))break;
@@ -450,20 +465,22 @@ function show(title,html,close=true){
 }
 function choose(){
   if(completed&&!panel.open)return;
-  show('月夜关卡',`<p>已通关 ${Object.keys(records).length} / ${levels.length}　·　数字下方为最佳步数</p><div class="levels">${levels.map((l,i)=>`<button data-level="${i}" class="${i===level?'current ':''}${records[i]?'pass':''}"><b>${pad(i+1)}</b>${records[i]?records[i]+' 步':'—'}</button>`).join('')}</div>`,!completed);
+  show('月夜关卡',`<p>已通关 ${Object.keys(records).length} / ${levels.length}　·　数字下方为最佳步数</p><div class="levels">${levels.map((l,i)=>`${i===30?'<div class="expert">第四章 · 蚀月迷宫（高难）</div>':''}<button data-level="${i}" class="${i===level?'current ':''}${records[i]?'pass':''}"><b>${pad(i+1)}</b>${records[i]?records[i]+' 步':'—'}</button>`).join('')}</div>`,!completed);
+  const active=panel.querySelector('.current');
+  panel.scrollTop=active.offsetTop+active.offsetHeight/2-panel.clientHeight/2;
   panel.querySelectorAll('[data-level]').forEach(btn=>btn.onclick=()=>Number(btn.dataset.level)===level&&!completed?panel.close():load(Number(btn.dataset.level)));
 }
 function win(){
   beep(590,1320,.48,'triangle');
   const all=Object.keys(records).length===levels.length;
   const next=level+1<levels.length?level+1:levels.findIndex((l,i)=>!records[i]);
-  show(all?'三十夜，封印完成！':'月印已封，平安夜！',`<p id="win">第 ${pad(level+1)} 夜　·　共走 <b>${historyStack.length}</b> 步<br>本关最佳 ${records[level]} 步</p><div class="row"><button id="again">再玩一次</button><button autofocus class="primary" id="next">${next<0?'选择关卡':'下一关 →'}</button></div>`,false);
+  show(all?'四十夜，封印完成！':'月印已封，平安夜！',`<p id="win">第 ${pad(level+1)} 夜　·　共走 <b>${historyStack.length}</b> 步<br>本关最佳 ${records[level]} 步</p><div class="row"><button id="again">再玩一次</button><button autofocus class="primary" id="next">${next<0?'选择关卡':'下一关 →'}</button></div>`,false);
   panel.insertAdjacentHTML('afterbegin','<svg class="medal" viewBox="105 132 458 560" aria-hidden="true"><use href="#actor"/></svg>');
   $('again').onclick=()=>load(level);$('next').onclick=()=>next<0?choose():load(next);
 }
 $('help').onclick=()=>{
   if(completed)return;
-  show('玩法说明',`<div class="info"><p>天亮前，帮隐狼把所有宝箱推上金色月印。完成封印的宝箱会变绿，仍然可以推走。游戏不限时。</p><p>一次只能推一个宝箱，不能拉。小心别把宝箱推进死角！</p><p><strong>移动</strong>滑动棋盘或用方向键移动。点空地自动寻路，点相邻宝箱推一格。</p><p><strong>辅助</strong>可撤销、重来，或查看下一步提示。</p><p>点击夜晚编号可选关，共 30 关。进度保存在当前浏览器中。</p></div><div class="row"><button id="artwork">角色卡</button><button id="ok" class="primary">继续游戏</button></div>`);
+  show('玩法说明',`<div class="info"><p>天亮前，帮隐狼把所有宝箱推上金色月印。完成封印的宝箱会变绿，仍然可以推走。游戏不限时。</p><p>一次只能推一个宝箱，不能拉。小心别把宝箱推进死角！</p><p><strong>移动</strong>滑动棋盘或用方向键移动。点空地自动寻路，点相邻宝箱推一格。</p><p><strong>辅助</strong>可撤销、重来，或查看下一步提示。</p><p>点击夜晚编号可选关，共 ${levels.length} 关。进度保存在当前浏览器中。</p></div><div class="row"><button id="artwork">角色卡</button><button id="ok" class="primary">继续游戏</button></div>`);
   $('artwork').onclick=showCard;
   $('ok').onclick=()=>panel.close();
 };
